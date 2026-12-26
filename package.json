@@ -1,0 +1,19 @@
+{
+  "name": "forma-icons",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/generate.mjs",
+    "test": "node scripts/generate.mjs --check && tsc --noEmit && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
+    "@types/react": "^19.3.4",
+    "jsdom": "^26.1.0",
+    "typescript": "^6.0.3"
+  }
+}

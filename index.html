@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma Icons</title>
+<style>
+*{box-sizing:border-box} body{font:16px/1.5 system-ui,sans-serif;background:#f7f7f2;color:#20211b;margin:0 auto;width:min(1120px,90%);padding:48px 0}
+h1{letter-spacing:-.065em;font-size:clamp(40px,7vw,78px);line-height:1;margin:0} p{color:#53554d}
+header,section,footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap;justify-content:space-between}
+section{margin:30px 0 16px}input,button{color:inherit;font:inherit;min-height:46px;border:1px solid #d9d9d2;border-radius:12px;background:#fff;padding:10px 14px}
+input{flex:1;min-width:min(100%,210px)}button{cursor:pointer;font-weight:600}button:hover{border-color:#292a21}
+[aria-pressed=true]{background:#21231f;color:white}a{color:inherit}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+main button{display:grid;place-items:center;gap:22px;padding:32px 5px 20px;font-size:13px;border:1px solid #e8e8e2;border-radius:18px}
+main button:hover{background:#ffdb57}main svg{width:var(--size,32px);height:var(--size,32px)}
+footer{margin-top:30px;font-size:14px}output{font-weight:bold;display:block;position:sticky;bottom:16px;background:#222;color:white;width:fit-content;padding:12px 18px;border-radius:12px;margin:auto}output:empty{display:none}
+textarea{width:100%;height:180px}#empty{padding:40px 0;text-align:center}
+</style>
+<header><h1>Forma Icons</h1><a href="https://github.com/Sherlockouo/forma-icons">GitHub ↗</a></header>
+<p>Round, bold, and built on a 24 px grid. Choose a format, then select an icon to copy its source.</p>
+<section aria-label="Browse icons">
+<input type="search" aria-label="Find icons" placeholder="Search by name…">
+<label>Preview <select aria-label="Preview size"><option>16</option><option>20</option><option>24</option><option selected>32</option><option>48</option></select> px</label>
+<div><button aria-pressed="true" id="svg">SVG</button> <button aria-pressed="false" id="tsx">React TSX</button></div>
+</section>
+<p id="count" aria-live="polite"></p>
+<main></main>
+<p hidden id="empty">No match. Try another name.</p>
+<textarea hidden aria-label="Source code" readonly></textarea>
+<footer><a href="LICENSE">MIT License</a> <span>SVG · React · No runtime dependencies beyond React</span></footer>
+<output aria-live="polite"></output>
+<script src="catalog.js"></script>
+<script src="preview.js"></script>
+</html>

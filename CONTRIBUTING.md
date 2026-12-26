@@ -1,0 +1,8 @@
+# Drawing and review
+
+1. Search the catalog first. Reuse an existing glyph if its meaning fits. Name a new drawing with a short lowercase noun or action, using hyphens between words. The generator maps `arrow-right.svg` to `ArrowRight`.
+2. Draw original shapes in a branch. Preserve the root line of [heart.svg](icons/heart.svg) exactly. Use one self-closing path, rect or circle per line with a two-space indent. No transforms, fonts, scripts, external resources or embedded assets.
+3. Work on 24 × 24. Keep strokes within the canvas including their round ends. Aim for 1–2 units of outer air and 3.2 units of stroke. Round bends in the path as well as using the round joins. Keep filled accents in currentColor. For tight spaces like sound waves, adjust local widths only where the default would close a gap. Match the apparent weight of the set at 16, 20, 24 and 32 px.
+4. Run `npm ci`, `npm run build` and `npm test`. The generator reads only `icons/*.svg`. Include changed modules in `react/` and `catalog.js`. Remove the corresponding old generated module explicitly when renaming a drawing. Do not edit generated paths by hand.
+5. Open `index.html` and inspect the new drawing next to related icons. Check outer padding, negative space, direction and visual center. Test search and copy. Rendered-image equality catches exact duplicates, so still review near matches by eye.
+6. Submit a pull request against main. Describe the interface task, why the existing set falls short, optical adjustments, verification commands and any gaps. Include a small-size comparison when possible. Wait for review. Contributions must be original and available under the MIT license.
