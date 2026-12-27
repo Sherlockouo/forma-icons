@@ -1,46 +1,88 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
-import { Resvg, initWasm } from "@resvg/resvg-wasm"
+import { Resvg, initWasm } from '@resvg/resvg-wasm'
 import assert from 'node:assert/strict'
+import ts from 'typescript'
 
-await initWasm(readFileSync(new URL("../node_modules/@resvg/resvg-wasm/index_bg.wasm",import.meta.url)))
+await initWasm(
+  readFileSync(new URL('../node_modules/@resvg/resvg-wasm/index_bg.wasm', import.meta.url)),
+)
 const check = process.argv.includes('--check')
 const output = (path, content) => {
-  if (check) assert.equal(readFileSync(path, 'utf8'), content, path + ' is stale. Run npm run build')
+  if (check) assert.equal(readFileSync(path, 'utf8'), content, path + ' is stale. Run npm run generate')
   else writeFileSync(path, content)
 }
-const glyphs = []
-const unique = new Set()
-const header = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'
-for (const file of readdirSync('icons').sort()) {
-  assert.match(file, /^[a-z][a-z0-9]*(-[a-z0-9]+)*\.svg$/)
-  const slug = file.slice(0, -4)
-  const name = slug.split('-').map(word => word[0].toUpperCase()+word.slice(1)).join('')
-  const svg = readFileSync('icons/' + file,'utf8').trim()
-  assert(svg.startsWith(header), file + ': use the standard root')
-  const document = new JSDOM(svg, { contentType:'image/svg+xml' }).window.document
-  const shapes = [...document.documentElement.children]
+
+// Keep the exact component spelling (GitHub, WeChat, …) in the search catalog.
+const { outputText } = ts.transpileModule(readFileSync('react/keywords.ts', 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+})
+const { iconGroups } = await import(
+  'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
+)
+const names = Object.values(iconGroups).flatMap((group) => Object.keys(group))
+const filename = (name) =>
+  name === 'Undo2'
+    ? 'undo-2.svg'
+    : name
+        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
+        .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+        .toLowerCase() + '.svg'
+assert.deepEqual(
+  readdirSync('icons')
+    .filter((file) => file.endsWith('.svg'))
+    .sort(),
+  names.map(filename).sort(),
+)
+const fingerprints = new Map()
+const dom = new JSDOM()
+const parser = new dom.window.DOMParser()
+for (const name of names.sort()) {
+  assert.match(name, /^[A-Z][a-zA-Z0-9]*$/)
+  const file = filename(name)
+  const svg = readFileSync('icons/' + file, 'utf8').trim()
+  const document = parser.parseFromString(svg, 'image/svg+xml')
+  const root = document.documentElement
+  const weight = root.getAttribute('stroke-width')
+  assert.match(weight, /^[1-4](?:\.\d+)?$/, file)
+  const header = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">`
+  const shapes = [...root.children]
   assert(shapes.length > 0, file)
   for (const shape of shapes) {
-    assert(['path','circle','rect'].includes(shape.localName), file)
+    assert(['path', 'circle', 'rect', 'ellipse'].includes(shape.localName), file)
     assert.equal(shape.childNodes.length, 0)
-    for (const { name, value } of shape.attributes) {
-      assert.match(name, /^(d|x|y|cx|cy|r|rx|width|height|stroke-width|stroke|fill)$/)
-      assert.match(value, /^(currentColor|none|[MmVvHhZzLlCcSsQqAaTt0-9., -]+)$/)
+    for (const { name: attr, value } of shape.attributes) {
+      if (attr === 'transform') assert.match(value, /^rotate\([0-9.]+ 12 12\)$/, file)
+      else {
+        assert.match(attr, /^(d|x|y|cx|cy|r|rx|ry|width|height|stroke-width|stroke|fill)$/, file)
+        assert.match(value, /^(currentColor|none|[MmVvHhZzLlCcSsQqAaTt0-9., -]+)$/, file)
+      }
     }
   }
-  const body = shapes.map(shape => '  <' + shape.localName + ' ' + [...shape.attributes].map(a => a.name + '="' + a.value + '"').join(' ') + ' />').join('\n')
-  assert.equal(svg, header+'\n'+body+'\n</svg>', file + ': one shape per line')
-  const pixels = new Resvg(svg, { fitTo:{ mode:'zoom', value:4 } }).render().pixels
-  const fingerprint = Buffer.from(pixels).toString('base64')
-  assert(!unique.has(fingerprint), file + ': duplicate glyph')
-  unique.add(fingerprint)
-  assert(pixels.some(pixel => pixel > 0), file + ': empty glyph')
-  const jsx = body.replaceAll('stroke-width=', 'strokeWidth=').replaceAll('\n','\n      ')
+  const body = shapes
+    .map(
+      (shape) =>
+        '  <' +
+        shape.localName +
+        ' ' +
+        [...shape.attributes].map((a) => a.name + '="' + a.value + '"').join(' ') +
+        ' />',
+    )
+    .join('\n')
+  assert.equal(svg, header + '\n' + body + '\n</svg>', file + ': one shape per line')
+  const pixels = new Resvg(svg, { fitTo: { mode: 'zoom', value: 4 } }).render().pixels
+  const key = Buffer.from(pixels).toString('base64')
+  assert(!fingerprints.has(key), file + ' duplicates ' + fingerprints.get(key))
+  fingerprints.set(key, file)
+  assert(
+    pixels.some((pixel) => pixel > 0),
+    file + ': empty glyph',
+  )
+  const jsx = body.replaceAll('stroke-width=', 'strokeWidth=').replaceAll('\n', '\n      ')
   const tsx = `// Generated from icons/${file} · Forma Icons · MIT
 import type { SVGProps } from 'react'
 
-export function ${name}({ size = 24, color = 'currentColor', strokeWidth = 3.2, ...props }:
+export function ${name}({ size = 24, color = 'currentColor', strokeWidth = ${weight}, ...props }:
   SVGProps<SVGSVGElement> & { size?: number | string }) {
   const labeled = props['aria-label'] || props['aria-labelledby']
   return (
@@ -53,11 +95,20 @@ export function ${name}({ size = 24, color = 'currentColor', strokeWidth = 3.2, 
   )
 }
 `
-  glyphs.push({ name, slug, svg, tsx })
-  output('react/'+name+'.tsx', tsx)
+  output('react/' + name + '.tsx', tsx)
 }
-const expected = glyphs.map(item => item.name+'.tsx').sort()
-assert.deepEqual(readdirSync('react').filter(file=>file.endsWith('.tsx')).sort(), expected)
-output('react/index.ts', glyphs.map(({name}) => `export { ${name} } from './${name}'\n`).join(''))
-output('catalog.js', 'const glyphs = ' + JSON.stringify(glyphs, null, 2) + '\n')
-console.log(glyphs.length, 'unique icons')
+dom.window.close()
+assert.deepEqual(
+  readdirSync('react')
+    .filter((file) => file.endsWith('.tsx'))
+    .sort(),
+  names.map((name) => name + '.tsx').sort(),
+)
+output(
+  'react/index.ts',
+  names.map((name) => `export { ${name} } from './${name}.js'\n`).join('') +
+    "export type IconProps = import('react').SVGProps<SVGSVGElement> & { size?: number | string }\n" +
+    "export type IconName = keyof typeof import('./index.js')\n",
+)
+output('react/names.ts', 'export const iconNames: string[] = ' + JSON.stringify(names) + '\n')
+console.log(names.length, 'unique icons')

@@ -7,13 +7,32 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/generate.mjs",
-    "test": "node scripts/generate.mjs --check && tsc --noEmit && node --test test/*.test.mjs"
+    "generate": "node scripts/generate.mjs",
+    "package:icons": "node scripts/package-icons.mjs",
+    "dev": "npm run package:icons && vite",
+    "build": "npm run generate && npm run package:icons && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node scripts/generate.mjs --check && npm run package:icons && tsc --noEmit && node --test test/*.test.mjs",
+    "test:package": "npm run package:icons && node scripts/test-icon-package.mjs",
+    "test:site": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@resvg/resvg-wasm": "^2.6.2",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^26.1.0",
-    "typescript": "^6.0.3"
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 10C5 9 7 2 13 3q3 0-1 7Z" transform="rotate(0 12 12)" />
+  <path d="M12 10C5 9 7 2 13 3q3 0-1 7Z" transform="rotate(120 12 12)" />
+  <path d="M12 10C5 9 7 2 13 3q3 0-1 7Z" transform="rotate(240 12 12)" />
+</svg>

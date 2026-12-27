@@ -1,28 +1,40 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { JSDOM } from 'jsdom'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { icons, flows, groups } from '../packages/forma-icons-react/dist/catalog.js'
+import { iconNames } from '../packages/forma-icons-react/dist/names.js'
+import { sources } from '../packages/forma-icons-react/dist/sources.js'
+import * as components from '../packages/forma-icons-react/dist/index.js'
 
-const read = file => readFileSync(file, 'utf8')
-test('search, switch source, copy and recover when clipboard access is unavailable', async () => {
-  const { window } = new JSDOM(read('index.html'), { runScripts:'outside-only' })
-  window.eval(read('catalog.js') + '\n' + read('preview.js'))
-  const find = text => window.document.querySelector(text)
-  find('input').value = 'Missing'
-  find('input').oninput()
-  assert.equal(find('#empty').hidden,false)
-  find('input').value = 'Arrow_Right'
-  find('input').oninput()
-  let text
-  window.navigator.clipboard = { writeText: async value => {text=value} }
-  await find('main button').onclick()
-  assert.equal(text,read('icons/arrow-right.svg').trim())
-  find('#tsx').click()
-  await find('main button').onclick()
-  assert.equal(text,read('react/ArrowRight.tsx'))
-  delete window.navigator.clipboard
-  await find('main button').onclick()
-  assert.equal(find('textarea').hidden, false)
-  assert.equal(find('textarea').value,text)
-  window.close()
+test('Every icon is searchable, importable and available as standalone TSX', () => {
+  assert.ok(icons.length >= 560)
+  assert.equal(icons.filter((icon) => icon.directory === 'brands').length, 120)
+  assert.deepEqual(icons.map((i) => i.id).sort(), iconNames)
+  assert.deepEqual(Object.keys(components).sort(), iconNames)
+  for (const icon of icons) {
+    assert.equal(icon.Demo, components[icon.id])
+    assert.equal(sources[icon.id], readFileSync('react/' + icon.id + '.tsx', 'utf8'))
+    assert.ok(icon.note && groups.includes(icon.detail))
+    const svg = renderToStaticMarkup(
+      createElement(icon.Demo, { size: 20, strokeWidth: 2, color: 'red', 'aria-label': 'test' }),
+    )
+    for (const attr of [
+      'width="20"',
+      'height="20"',
+      'stroke-width="2"',
+      'color="red"',
+      'role="img"',
+      'aria-label="test"',
+    ])
+      assert.ok(svg.includes(attr), icon.id)
+    assert.ok(!svg.includes('aria-hidden'))
+  }
+})
+test('Workflows contain valid, unique icons', () => {
+  for (const [name, items] of flows) {
+    assert.ok(items.length && items.every(Boolean), name)
+    assert.equal(new Set(items).size, items.length, name)
+  }
 })

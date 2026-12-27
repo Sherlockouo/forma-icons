@@ -1,12 +1,16 @@
 {
   "compilerOptions": {
-    "module": "ESNext",
     "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "strict": true,
-    "verbatimModuleSyntax": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": ["vite/client", "node"]
   },
-  "include": ["react"]
+  "include": ["src", "icon-site", "react", "*.config.ts", "vite.shared.ts"]
 }

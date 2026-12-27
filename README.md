@@ -1,30 +1,57 @@
 # Forma Icons
 
-Original, round-ended icons for small interfaces. Each drawing fits a 24 × 24 grid with a 3.2-unit stroke. Ink follows the text color.
+[**Browse Forma Icons**](https://forma-icons-98qg.vercel.app) · [React package](https://github.com/Sherlockouo/forma-icons/releases/download/v0.2.0/forma-icons-react-0.2.0.tgz) · [SVG files](icons) · [React components](react)
 
-## Browse and copy
+560 rounded icons on a 24 × 24 grid, including 120 platform marks. Browse 17 categories and 31 workflows, search in Chinese or English, preview colors and strokes, and copy SVG, TSX or imports for your favorites.
 
-[Download the source](https://github.com/Sherlockouo/forma-icons/archive/refs/heads/main.zip), unzip it and open `index.html`. Search by name, preview at 16–48 px, select SVG or React TSX, then choose an icon to copy it. If the browser blocks the clipboard, the source appears in a text area for manual copying. The preview works offline with no build step.
+[![Browse the platform collection](docs/forma-icons.png)](https://forma-icons-98qg.vercel.app/?icon=GitHub)
 
-## Use an icon
+## Install
 
-**SVG** · Copy a file from [icons](icons) or inline its markup in HTML to inherit `currentColor`. An image loaded with `<img>` has its own color context.
+Install the versioned GitHub release in a React project.
 
-**React** · Copy [Heart.tsx](react/Heart.tsx) into your project. Each module is independent and uses the automatic JSX runtime. Alternatively copy [react](react) to import multiple components through the barrel.
-
-```tsx
-import { Heart } from './Heart'
-
-<button aria-label="Save"><Heart size={20} /></button>
-<Heart size={32} color="#d34728" aria-label="Favorite" />
+```sh
+npm install https://github.com/Sherlockouo/forma-icons/releases/download/v0.2.0/forma-icons-react-0.2.0.tgz
 ```
 
-Default size is 24. Use `size` for both dimensions or pass standard SVG props such as `className`, `strokeWidth`, `style` or `width`. Components default to decorative and become images when labeled with `aria-label` or `aria-labelledby`. Optical corrections on individual details use fixed widths. TSX requires React and its type declarations. No icon package or font installation is needed.
+```tsx
+import { Home, Search, GitHub, WeChat } from 'forma-icons-react'
 
-## Maintain the library
+export function Toolbar() {
+  return (
+    <nav>
+      <a href="/" aria-label="Home"><Home size={20} /></a>
+      <button type="button" aria-label="Search"><Search size={20} strokeWidth={2.5} /></button>
+      <GitHub aria-label="GitHub" />
+      <WeChat color="#07c160" aria-label="WeChat" />
+    </nav>
+  )
+}
+```
 
-Use Node.js 22 or 24. Run `npm ci`, edit the original SVGs, run `npm run build`, then `npm test`. Verification checks the SVG subset, raster duplicates, empty drawings, generated sources, TypeScript and search and clipboard behavior. See [contributing](CONTRIBUTING.md) for drawing and review criteria.
+The ESM package supports tree shaking and direct entry points like `forma-icons-react/icons/Home`. Use `DynamicIcon` from `forma-icons-react/dynamic` for names supplied at runtime. Default size is 24px. Icons inherit text color and are decorative unless labeled. See [package usage](packages/forma-icons-react/README.md).
+
+## Run the site
+
+Use Node.js 22.17+ and npm from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+The SVGs in [icons](icons) are the source for the generated, standalone [React modules](react). Edit the search catalog and regenerate with `npm run generate`. See [contributing](CONTRIBUTING.md).
+
+```sh
+npm run build
+npm test
+npm run test:package
+npx playwright install chromium
+npm run test:site
+```
+
+The build generates the installable package and the Vite website in `dist/`. Vercel uses the repository root and [vercel.json](vercel.json). Run `npm run preview` to check the production build locally. Favorites are stored in the browser.
 
 ## License
 
-[MIT](LICENSE). Retain the copyright and permission notice when redistributing the icons or generated code.
+[MIT](LICENSE). Retain the copyright and permission notice when redistributing the icons or generated code. Platform marks are unofficial monochrome adaptations. Trademarks belong to their respective owners.

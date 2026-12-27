@@ -1,3 +1,9 @@
 node_modules/
 .DS_Store
 *.log
+dist/
+.vercel/
+icon-site/public/
+packages/forma-icons-react/LICENSE-Forma
+test-results/
+playwright-report/
