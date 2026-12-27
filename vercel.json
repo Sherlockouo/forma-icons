@@ -3,14 +3,5 @@
   "framework": "vite",
   "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "headers": [
-    {
-      "source": "/:file(.*).tgz",
-      "headers": [
-        { "key": "Content-Type", "value": "application/gzip" },
-        { "key": "Content-Disposition", "value": "attachment" }
-      ]
-    }
-  ]
+  "outputDirectory": "dist"
 }

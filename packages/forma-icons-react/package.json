@@ -1,6 +1,6 @@
 {
   "name": "forma-icons-react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "Forma rounded SVG icons for React, with typed named exports and direct icon entry points.",
   "type": "module",
@@ -43,6 +43,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sherlockouo/forma-icons.git"
+    "url": "git+https://github.com/Sherlockouo/forma-icons.git",
+    "directory": "packages/forma-icons-react"
+  },
+  "homepage": "https://forma-icons-98qg.vercel.app/",
+  "keywords": [
+    "icons",
+    "react",
+    "svg",
+    "typescript",
+    "forma"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "prepublishOnly": "npm --prefix ../.. run package:icons"
   }
 }

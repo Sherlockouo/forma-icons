@@ -687,13 +687,13 @@ dialog .filters,
   max-height: 150px;
   overflow: auto;
 }
-.download-pkg {
+.package-links {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  font-weight: 650;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
   color: var(--accent);
-  overflow-wrap: anywhere;
+  font-size: 14px;
 }
 .package-guide summary {
   cursor: pointer;

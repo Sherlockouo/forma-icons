@@ -1,10 +1,10 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/bricolage-grotesque'
 import mark from '../mark.svg'
-import { icons, groups, flows, type IconItem } from '../react/catalog'
-import { matchesSearch } from '../src/search'
+import { icons, groups, flows, type IconItem } from 'forma-icons-react/catalog'
+import { searchIcons } from '../src/search'
 import {
   ArrowLeft,
   Bookmark,
@@ -18,7 +18,7 @@ import {
   Sort,
   Sun,
   X,
-} from '../react'
+} from 'forma-icons-react'
 import Inspector, { defaults, type Settings } from './Inspector'
 import PackageGuide from './PackageGuide'
 import './style.css'
@@ -35,7 +35,7 @@ function readSettings(): Settings {
   const color = params.get('color') ?? ''
   return {
     size: Number.isInteger(size) && size >= 12 && size <= 96 ? size : defaults.size,
-    stroke: stroke >= 1 && stroke <= 4 ? stroke : undefined,
+    stroke: stroke >= 1 && stroke <= 4.5 ? stroke : undefined,
     color: /^#[0-9a-f]{6}$/i.test(color) ? color : defaults.color,
   }
 }
@@ -71,6 +71,59 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
   )
 }
 
+type SelectIcon = (item: IconItem) => void
+const Tile = memo(function Tile({
+  item,
+  active,
+  saved,
+  select,
+}: {
+  item: IconItem
+  active: boolean
+  saved: boolean
+  select: SelectIcon
+}) {
+  const title = item.note.split(' ')[0]
+  return (
+    <button
+      title={title + ' · ' + item.id}
+      aria-label={item.id + ' ' + title}
+      aria-pressed={active}
+      onClick={() => select(item)}
+    >
+      <item.Demo size={29} />
+      <span>{item.id}</span>
+      {saved && <Bookmark className="marker" size={11} fill="currentColor" />}
+    </button>
+  )
+})
+
+const IconGrid = memo(function IconGrid({
+  items,
+  active,
+  saved,
+  select,
+}: {
+  items: IconItem[]
+  active?: IconItem
+  saved: ReadonlySet<string>
+  select: SelectIcon
+}) {
+  return (
+    <div className="icons">
+      {items.map((item) => (
+        <Tile
+          key={item.id}
+          item={item}
+          active={active === item}
+          saved={saved.has(item.id)}
+          select={select}
+        />
+      ))}
+    </div>
+  )
+})
+
 function App() {
   const [mode, setMode] = useState<'分类' | '流程'>('分类')
   const [section, setSection] = useState('全部图标')
@@ -84,14 +137,14 @@ function App() {
   const [problem, setProblem] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const nav = mode === '分类' ? categories : flows
-  const favorites = icons.filter((i) => saved.includes(i.id))
+  const savedSet = useMemo(() => new Set(saved), [saved])
+  const favorites = useMemo(() => icons.filter((i) => savedSet.has(i.id)), [savedSet])
   const items = section === '我的收藏' ? favorites : (nav.get(section) ?? icons)
-  const shown = items.filter((icon) => matchesSearch(icon, search))
-  const exact = search.toLowerCase().replace(/[\s_-]+/g, '')
-  const rank = (item: IconItem) =>
-    Number(item.id.toLowerCase() === exact || item.note.split(' ')[0] === exact)
-  if (alpha) shown.sort((a, b) => a.id.localeCompare(b.id))
-  else if (exact) shown.sort((a, b) => rank(b) - rank(a))
+  const shown = useMemo(() => searchIcons(items, search, alpha), [items, search, alpha])
+  const select = useCallback((item: IconItem) => {
+    setActive(item)
+    if (narrow.matches) setModal('预览')
+  }, [])
   const selected = shown.includes(active) ? active : shown[0]
 
   useEffect(() => {
@@ -290,26 +343,7 @@ function App() {
             </button>
           )}
           {problem && <p role="alert">{problem}</p>}
-          <div className="icons">
-            {shown.map((item) => (
-              <button
-                key={item.id}
-                title={item.note.split(' ')[0] + ' · ' + item.id}
-                aria-label={item.id + ' ' + item.note.split(' ')[0]}
-                aria-pressed={item === selected}
-                onClick={() => {
-                  setActive(item)
-                  if (narrow.matches) setModal('预览')
-                }}
-              >
-                <item.Demo size={29} />
-                <span>{item.id}</span>
-                {saved.includes(item.id) && (
-                  <Bookmark className="marker" size={11} fill="currentColor" />
-                )}
-              </button>
-            ))}
-          </div>
+          <IconGrid items={shown} active={selected} saved={savedSet} select={select} />
           {!shown.length && (
             <div className="empty">
               {section === '我的收藏' && !saved.length ? (

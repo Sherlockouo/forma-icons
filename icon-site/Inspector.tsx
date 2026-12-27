@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, Check, Code, Copy, Download, Link, Rotate, X } from '../react'
-import type { IconItem } from '../react/catalog'
+import { Bookmark, Check, Code, Copy, Download, Link, Rotate, X } from 'forma-icons-react'
+import type { IconItem } from 'forma-icons-react/catalog'
 import { importIcons, iconJsx } from '../src/iconUsage'
 import license from '../LICENSE?raw'
 

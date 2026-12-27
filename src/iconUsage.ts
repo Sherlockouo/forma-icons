@@ -1,7 +1,6 @@
-import { name, version } from '../packages/forma-icons-react/package.json'
+import { name } from 'forma-icons-react/package.json'
 
-export const packageFile = name + '-' + version + '.tgz'
-export const installCommand = 'npm install ./' + packageFile
+export const installCommand = 'npm install ' + name
 
 export function importIcons(ids: string[]) {
   return `import { ${ids.join(', ')} } from '${name}'`

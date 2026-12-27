@@ -6,10 +6,24 @@ import { resolve } from 'node:path'
 import { build } from 'vite'
 
 const pkg = JSON.parse(await readFile('packages/forma-icons-react/package.json', 'utf8'))
-const tarball = resolve('icon-site/public', pkg.name + '-' + pkg.version + '.tgz')
 const project = await mkdtemp(resolve(tmpdir(), 'forma-test-'))
 try {
   const file = (name) => resolve(project, name)
+  // Exercise npm's actual publish file list. No archive is shipped with the website.
+  const [packed] = JSON.parse(
+    execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', project], {
+      cwd: resolve('packages/forma-icons-react'),
+      encoding: 'utf8',
+    }),
+  )
+  assert.equal(packed.name, pkg.name)
+  assert.ok(
+    packed.files.every(
+      ({ path }) =>
+        path.startsWith('dist/') || ['package.json', 'README.md', 'LICENSE-Forma'].includes(path),
+    ),
+  )
+  const tarball = file(packed.filename)
   await writeFile(
     file('package.json'),
     JSON.stringify({ name: 'consumer', private: true, type: 'module' }),
@@ -78,8 +92,34 @@ try {
   `,
   )
   execFileSync(process.execPath, ['render.mjs'], { cwd: project, stdio: 'inherit' })
-  for (const path of ['forma-icons-react', 'forma-icons-react/icons/GitHub']) {
-    await writeFile(file('entry.js'), `export { GitHub } from '${path}'`)
+  const toolbar = [
+    'GitHub',
+    'Home',
+    'Search',
+    'ArrowRight',
+    'Heart',
+    'User',
+    'Trash',
+    'X',
+    'Plus',
+    'WeChat',
+    'ShoppingCart',
+    'LogIn',
+    'Eye',
+    'Grid',
+    'Menu',
+    'Code',
+    'File',
+    'Download',
+    'Filter',
+    'Star',
+  ]
+  for (const [path, names] of [
+    ['forma-icons-react', ['GitHub']],
+    ['forma-icons-react/icons/GitHub', ['GitHub']],
+    ['forma-icons-react', toolbar],
+  ]) {
+    await writeFile(file('entry.js'), `export { ${names.join(', ')} } from '${path}'`)
     const result = await build({
       root: project,
       configFile: false,
@@ -94,11 +134,13 @@ try {
     const modules = Object.keys(chunk.modules).filter(
       (x) => x.includes('/forma-icons-react/dist/') && !x.endsWith('/index.js'),
     )
-    assert.equal(modules.length, 1)
-    assert.ok(modules[0].endsWith('/GitHub.js'))
+    assert.deepEqual(
+      modules.map((x) => x.split('/').pop()).sort(),
+      [...names.map((name) => name + '.js'), 'render.js'].sort(),
+    )
     console.log(
       path,
-      modules[0].split('/').pop(),
+      names.length + ' icons + shared renderer',
       Buffer.byteLength(chunk.code),
       'bytes (React external)',
     )

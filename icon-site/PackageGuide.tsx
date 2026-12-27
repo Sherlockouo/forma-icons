@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Copy, Download } from '../react'
-import { importIcons, installCommand, packageFile } from '../src/iconUsage'
+import { Copy } from 'forma-icons-react'
+import { importIcons, installCommand } from '../src/iconUsage'
 
 export default function PackageGuide({ saved }: { saved: string[] }) {
   const [notice, setNotice] = useState('')
@@ -31,13 +31,24 @@ export default function PackageGuide({ saved }: { saved: string[] }) {
   }
   return (
     <div className="instructions package-guide">
-      <h3>1. 下载并安装</h3>
-      <p>将安装包放进 React 项目根目录，在同一目录执行下方命令。</p>
-      <a className="download-pkg" href={'/' + packageFile} download={packageFile}>
-        <Download size={17} />
-        {packageFile}
-      </a>
+      <h3>1. 用 npm 安装</h3>
+      <p>在 React 项目根目录运行以下命令。</p>
       {code(installCommand, '复制安装命令')}
+      <div className="package-links">
+        <a href="https://www.npmjs.com/package/forma-icons-react" target="_blank" rel="noreferrer">
+          npm 包
+        </a>
+        <a href="https://github.com/Sherlockouo/forma-icons#使用图标" target="_blank" rel="noreferrer">
+          使用文档
+        </a>
+        <a
+          href="https://github.com/Sherlockouo/forma-icons/blob/main/CONTRIBUTING.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          制作图标
+        </a>
+      </div>
       <h3>2. 按名称导入</h3>
       <p>
         {saved.length

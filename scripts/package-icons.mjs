@@ -1,16 +1,14 @@
-import { execFileSync } from 'node:child_process'
-import { copyFile, mkdir, readdir, rm, writeFile, readFile } from 'node:fs/promises'
+import { generateIcons } from './generate.mjs'
+import { copyFile, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 
 const pkg = resolve('packages/forma-icons-react')
 const output = resolve(pkg, 'dist')
 const site = resolve('icon-site/public')
+const glyphs = await generateIcons({ check: !process.argv.includes('--generate') })
+const names = glyphs.map(({ name }) => name)
 const files = await readdir('react')
-const names = files
-  .filter((file) => file.endsWith('.tsx'))
-  .map((file) => file.slice(0, -4))
-  .sort()
 await rm(output, { recursive: true, force: true })
 await mkdir(output, { recursive: true })
 const program = ts.createProgram(
@@ -30,18 +28,41 @@ const program = ts.createProgram(
 const diagnostics = ts.getPreEmitDiagnostics(program)
 if (diagnostics.length)
   throw Error(diagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n')).join('\n'))
-const result = program.emit()
+// Keep TypeScript's declarations and catalog, but compile geometry only once per icon.
+const result = program.emit(undefined, (file, data, bom, _error, inputs) => {
+  if (file.endsWith('.js') && inputs?.[0]?.fileName.endsWith('.tsx')) return
+  ts.sys.writeFile(file, data, bom)
+})
 if (result.emitSkipped || result.diagnostics.length) throw Error('Icon compilation failed')
-// Keep source text off the ordinary component import path.
-const sources = {}
-for (const name of names) sources[name] = await readFile('react/' + name + '.tsx', 'utf8')
+// Constant React children are reused on re-render. The entry point only exports named functions.
+for (const { name, weight, nodes } of glyphs) {
+  const parts = nodes.map(
+    ({ tag, props }, i) =>
+      `/* @__PURE__ */ jsx('${tag}', ${JSON.stringify(props)}${nodes.length > 1 ? ", '" + i + "'" : ''})`,
+  )
+  const children = parts.length === 1 ? parts[0] : '[' + parts.join(', ') + ']'
+  const code = `import { jsx } from 'react/jsx-runtime'
+import { renderIcon } from './render.js'
+const children = ${children}
+export function ${name}(props) {
+  return renderIcon(${weight}, children, props)
+}
+`
+  await writeFile(resolve(output, name + '.js'), code)
+}
+// Keep standalone TSX behind its own entry and format only the requested icon.
+const definitions = glyphs.map(
+  ({ name, file, weight, jsx }) =>
+    `  get ${name}() { return standalone('${name}', '${file}', ${weight}, ${JSON.stringify(jsx)}) }`,
+)
+await copyFile('scripts/standalone.mjs', resolve(output, 'standalone.js'))
 await writeFile(
   resolve(output, 'sources.js'),
-  'export const sources = ' + JSON.stringify(sources) + '\n',
+  `import { standalone } from './standalone.js'\nexport const sources = {\n${definitions.join(',\n')}\n}\n`,
 )
 await writeFile(
   resolve(output, 'sources.d.ts'),
-  "export declare const sources: Record<import('./index.js').IconName, string>\n",
+  "export declare const sources: Readonly<Record<import('./index.js').IconName, string>>\n",
 )
 await writeFile(
   resolve(output, 'loaders.js'),
@@ -49,17 +70,11 @@ await writeFile(
     names.map((name) => `  ${name}: () => import('./${name}.js'),\n`).join('') +
     '}\n',
 )
-for (const file of ['dynamic.js', 'dynamic.d.ts'])
+for (const file of ['render.js', 'dynamic.js', 'dynamic.d.ts'])
   await copyFile(resolve(pkg, file), resolve(output, file))
 await copyFile('LICENSE', resolve(pkg, 'LICENSE-Forma'))
 await mkdir(site, { recursive: true })
 await copyFile('LICENSE', resolve(site, 'forma.txt'))
 for (const file of ['dm-sans.txt', 'bricolage-grotesque.txt'])
   await copyFile('licenses/' + file, resolve(site, file))
-const [tarball] = JSON.parse(
-  execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', site], {
-    cwd: pkg,
-    encoding: 'utf8',
-  }),
-)
-console.log(`${names.length} icons → ${tarball.filename} (${tarball.size} bytes)`)
+console.log(`${names.length} icons built in packages/forma-icons-react/dist`)

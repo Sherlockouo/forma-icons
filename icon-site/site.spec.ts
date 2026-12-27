@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { icons } from '../react/catalog'
+import { icons } from 'forma-icons-react/catalog'
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
 
@@ -88,7 +88,7 @@ test('明暗主题无障碍扫描', async ({ page }) => {
   }
 })
 
-test('平台图标按名导入、样式、收藏批量导入与安装包下载', async ({ page, context }) => {
+test('平台图标按名导入、样式、收藏批量导入与 npm 安装', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
   await page.goto('/')
@@ -111,11 +111,13 @@ test('平台图标按名导入、样式、收藏批量导入与安装包下载',
   await page.getByRole('button', { name: /复制批量导入语句/ }).click()
   await expect.poll(clipboard).toBe("import { WeChat, GitHub } from 'forma-icons-react'")
   expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([])
-  const download = page.waitForEvent('download')
-  await page.locator('.download-pkg').click()
-  const file = await download
-  const local = await readFile('icon-site/public/' + file.suggestedFilename())
-  expect((await readFile(await file.path())).equals(local)).toBe(true)
+  await page.getByRole('button', { name: /复制安装命令/ }).click()
+  await expect.poll(clipboard).toBe('npm install forma-icons-react')
+  await expect(page.getByRole('link', { name: 'npm 包' })).toHaveAttribute(
+    'href',
+    'https://www.npmjs.com/package/forma-icons-react',
+  )
+  await expect(page.getByRole('dialog')).not.toContainText('.tgz')
 })
 
 test('全部图标均在画布内，所有图形有可用的笔画', async ({ page }) => {

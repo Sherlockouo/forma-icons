@@ -9,10 +9,10 @@
   "scripts": {
     "generate": "node scripts/generate.mjs",
     "package:icons": "node scripts/package-icons.mjs",
-    "dev": "npm run package:icons && vite",
-    "build": "npm run generate && npm run package:icons && tsc --noEmit && vite build",
+    "dev": "node scripts/package-icons.mjs --generate && vite",
+    "build": "node scripts/package-icons.mjs --generate && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node scripts/generate.mjs --check && npm run package:icons && tsc --noEmit && node --test test/*.test.mjs",
+    "test": "npm run package:icons && tsc --noEmit && node --test test/*.test.mjs",
     "test:package": "npm run package:icons && node scripts/test-icon-package.mjs",
     "test:site": "playwright test"
   },
@@ -33,6 +33,7 @@
     "@fontsource-variable/bricolage-grotesque": "^6.0.0",
     "@fontsource-variable/dm-sans": "^6.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "forma-icons-react": "file:packages/forma-icons-react"
   }
 }
