@@ -1,6 +1,6 @@
 {
   "name": "forma-icons-react",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "description": "Forma rounded SVG icons for React, with typed named exports and direct icon entry points.",
   "type": "module",

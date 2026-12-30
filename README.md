@@ -2,7 +2,7 @@
 
 [浏览图标](https://forma-icons-98qg.vercel.app/) · [npm](https://www.npmjs.com/package/forma-icons-react) · [制作新图标](CONTRIBUTING.md) · [SVG 文件](icons) · [React 源码](react)
 
-560 枚圆角图标，覆盖 17 个分类、31 个使用流程和 120 个平台标识。图标采用 24 × 24 画布，默认继承文字颜色。
+627 枚圆角图标，覆盖 17 个分类、31 个使用流程和 120 个平台标识。图标采用 24 × 24 画布，默认继承文字颜色。
 
 [![Forma Icons 图标站](docs/forma-icons.png)](https://forma-icons-98qg.vercel.app/?icon=GitHub)
 

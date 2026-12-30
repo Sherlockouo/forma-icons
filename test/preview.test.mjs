@@ -10,7 +10,7 @@ import { sources } from 'forma-icons-react/sources'
 import * as components from 'forma-icons-react'
 
 test('Every icon is searchable, importable and available as standalone TSX', () => {
-  assert.ok(icons.length >= 560)
+  assert.ok(icons.length >= 627)
   assert.ok(icons.filter((icon) => icon.directory === 'brands').length >= 120)
   assert.deepEqual(icons.map((i) => i.id).sort(), iconNames)
   assert.deepEqual(Object.keys(components).sort(), iconNames)

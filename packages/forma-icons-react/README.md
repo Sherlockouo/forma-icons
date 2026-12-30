@@ -2,7 +2,7 @@
 
 [图标预览](https://forma-icons-98qg.vercel.app/) · [GitHub](https://github.com/Sherlockouo/forma-icons) · [制作图标](https://github.com/Sherlockouo/forma-icons/blob/main/CONTRIBUTING.md)
 
-560 个 React SVG 组件，提供 TypeScript 声明、ESM 命名导出和独立的动态加载入口。React 17+ 由项目提供。使用 TypeScript 时安装与项目 React 对应的 `@types/react`。
+627 个 React SVG 组件，提供 TypeScript 声明、ESM 命名导出和独立的动态加载入口。React 17+ 由项目提供。使用 TypeScript 时安装与项目 React 对应的 `@types/react`。
 
 ## 安装
 

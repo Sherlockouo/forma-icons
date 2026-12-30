@@ -1,0 +1,17 @@
+// Generated from icons/calendar-minus.svg · Forma Icons · MIT
+import type { SVGProps } from 'react'
+
+export function CalendarMinus({ size = 24, color = 'currentColor', strokeWidth = 2.65, ...props }:
+  SVGProps<SVGSVGElement> & { size?: number | string }) {
+  const labeled = props['aria-label'] || props['aria-labelledby']
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} color={color}
+      fill="none" stroke="currentColor" strokeWidth={strokeWidth}
+      strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden={labeled ? undefined : true} role={labeled ? 'img' : undefined} {...props}>
+      <rect x="3" y="5" width="18" height="16" rx="3.5" />
+        <path d="M8 3v4m8-4v4M3.5 10h17" />
+        <path d="M9 15.5h6" />
+    </svg>
+  )
+}

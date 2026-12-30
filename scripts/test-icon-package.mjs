@@ -83,7 +83,7 @@ try {
     import { createElement } from 'react'
     import { renderToStaticMarkup,renderToReadableStream } from 'react-dom/server'
     assert.equal(GitHub,icons.GitHub)
-    assert.ok(Object.keys(icons).length>=560)
+    assert.ok(Object.keys(icons).length>=627)
     for(const component of Object.values(icons)) assert.match(renderToStaticMarkup(createElement(component,{size:18})),/width="18"/)
     const stream=await renderToReadableStream(createElement(DynamicIcon,{name:'GitHub',size:19}))
     await stream.allReady
